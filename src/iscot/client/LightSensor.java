@@ -33,7 +33,13 @@ public class LightSensor {
         JPanel painel = new JPanel(new BorderLayout());
         SensorControl sensorControl = new SensorControl("*", "Luz - " + area, "lux",
                 0, 1000, 10, 600,
-                valor -> System.out.println(new LightSensorEvent(area, valor)));
+                valor -> {
+                    try {
+                        ligacao.send(new LightSensorEvent(area, valor));
+                    } catch (IOException e) {
+                        System.err.println("Não consegui enviar o evento: " + e.getMessage());
+                    }
+                });
         painel.add(sensorControl, BorderLayout.CENTER);
         janela.setContentPane(painel);
         janela.setLocation(600, 400);

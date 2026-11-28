@@ -38,8 +38,10 @@ public class ClientHandler extends Thread {
 			}
 			System.out.println("Cliente " + deviceId + " ligado: " + type + " em " + area);
 
-			// Fase 5: aqui vai ficar o ciclo que lê os eventos do cliente
-			while (in.readObject() != null) {
+			// Fase 5: ciclo que lê os eventos do cliente (por agora só os mostra)
+			while (true) {
+				Object evento = in.readObject();
+				System.out.println("Cliente " + deviceId + " enviou: " + evento);
 			}
 		} catch (IOException | ClassNotFoundException e) {
 			System.out.println("Cliente " + (deviceId == 0 ? "?" : deviceId) + " desligou-se");

@@ -51,7 +51,13 @@ public class HumiditySensor {
             painel.setLayout(new BorderLayout());
             SensorControl sensorControl = new SensorControl("_", "Humidade - " + area, "%",
                     0, 100, 1, 50,
-                    valor -> System.out.println(new HumiditySensorEvent(area, valor)));
+                    valor -> {
+                        try {
+                            ligacao.send(new HumiditySensorEvent(area, valor));
+                        } catch (IOException e) {
+                            System.err.println("Não consegui enviar o evento: " + e.getMessage());
+                        }
+                    });
             painel.add(sensorControl, BorderLayout.CENTER);
             janela.setContentPane(painel);
             janela.setLocation(600, 400);

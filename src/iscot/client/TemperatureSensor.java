@@ -36,7 +36,13 @@ public class TemperatureSensor {
         JPanel painel = new JPanel(new BorderLayout());
         SensorControl sensorControl = new SensorControl("º", "Temperatura - " + area, "ºC",
                 0, 40, 0.5, 20,
-                valor -> System.out.println(new TemperatureSensorEvent(area, valor)));
+                valor -> {
+                    try {
+                        ligacao.send(new TemperatureSensorEvent(area, valor));
+                    } catch (IOException e) {
+                        System.err.println("Não consegui enviar o evento: " + e.getMessage());
+                    }
+                });
         painel.add(sensorControl, BorderLayout.CENTER);
         janela.setContentPane(painel);
         janela.setLocation(600, 400);

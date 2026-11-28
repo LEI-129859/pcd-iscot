@@ -38,7 +38,13 @@ public class GroundMoistureSensor {
         JPanel painel = new JPanel(new BorderLayout());
         SensorControl sensorControl = new SensorControl("~", "Humidade do solo - " + area, "%",
                 0, 100, 1, 50,
-                valor -> System.out.println(new GroundMoistureSensorEvent(area, valor)));
+                valor -> {
+                    try {
+                        ligacao.send(new GroundMoistureSensorEvent(area, valor));
+                    } catch (IOException e) {
+                        System.err.println("Não consegui enviar o evento: " + e.getMessage());
+                    }
+                });
         painel.add(sensorControl, BorderLayout.CENTER);
         janela.setContentPane(painel);
         janela.setLocation(600, 400);
