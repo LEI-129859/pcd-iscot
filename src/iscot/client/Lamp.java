@@ -1,5 +1,7 @@
 package iscot.client;
 
+import java.io.IOException;
+import iscot.enums.Type;
 import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
 import iscot.events.order.AreaLightingOrderEvent;
@@ -25,13 +27,24 @@ public class Lamp extends ActuatorWindow {
 	}
 
 	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3) { System.err.println("Invalid arguments!"); return; }
-		Areas area = Areas.valueOf(args[2]);
-		Lamp lampada = new Lamp(area);
-		lampada.mostrar();
-		Thread.sleep(2000);
-		lampada.receive(new AreaLightingOrderEvent(area, true, 100));
-		Thread.sleep(2000);
-		lampada.receive(new AreaLightingOrderEvent(area, false, 100));
+	if (args.length != 3) { System.err.println("Invalid arguments!"); return; }
+	Areas area = Areas.valueOf(args[2]);
+
+	// liga ao servidor e regista-se como atuador
+	ServerConnection ligacao;
+	try {
+		ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
+	} catch (IOException e) {
+		System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
+		return;
+	}
+	System.out.println("Ligado ao servidor com o id " + ligacao.getDeviceId());
+
+	Lamp lampada = new Lamp(area);
+	lampada.mostrar();
+	Thread.sleep(2000);
+	lampada.receive(new AreaLightingOrderEvent(area, true, 100));
+	Thread.sleep(2000);
+	lampada.receive(new AreaLightingOrderEvent(area, false, 100));
 	}
 }
