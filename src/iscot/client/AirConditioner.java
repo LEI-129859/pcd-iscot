@@ -49,7 +49,7 @@ public class AirConditioner extends ActuatorWindow {
 		Thread.sleep(2000);
 		ac.receive(new AreaTemperatureOrderEvent(area, AirConditioningMode.Frio, 22));
 		Thread.sleep(2000);
-		ac.receive(new AreaVentilationOrderEvent(area, true));   // ignorada: já está em Frio
+		ac.receive(new AreaVentilationOrderEvent(area, true));
 		Thread.sleep(2000);
 		ac.receive(new AreaTemperatureOrderEvent(area, AirConditioningMode.Desligado, 22));
 	}
