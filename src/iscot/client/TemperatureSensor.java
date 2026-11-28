@@ -8,6 +8,7 @@ import javax.swing.JPanel;
 import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
 import iscot.enums.Type;
+import iscot.events.sensor.LightSensorEvent;
 import iscot.events.sensor.TemperatureSensorEvent;
 
 public class TemperatureSensor {
@@ -36,7 +37,15 @@ public class TemperatureSensor {
         JPanel painel = new JPanel(new BorderLayout());
         SensorControl sensorControl = new SensorControl("º", "Temperatura - " + area, "ºC",
                 0, 40, 0.5, 20,
-                valor -> System.out.println(new TemperatureSensorEvent(area, valor)));
+                valor -> {
+                    TemperatureSensorEvent evento = new TemperatureSensorEvent(area, valor);
+                    System.out.println(evento);
+                    try {
+                        ligacao.send(evento);
+                    } catch (IOException e) {
+                        System.err.println("Perdi a ligação ao servidor: " + e.getMessage());
+                    }
+                });
         painel.add(sensorControl, BorderLayout.CENTER);
         janela.setContentPane(painel);
         janela.setLocation(600, 400);

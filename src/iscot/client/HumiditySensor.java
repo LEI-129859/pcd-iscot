@@ -1,12 +1,13 @@
 package iscot.client;
 
-import iscot.events.sensor.HumiditySensorEvent;
+
 
 import java.awt.BorderLayout;
 import java.io.IOException;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import iscot.events.sensor.HumiditySensorEvent;
 import iscot.client.gui.LightIcon;
 import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
@@ -45,13 +46,20 @@ public class HumiditySensor {
             JFrame janela = new JFrame("Humidade em " + area);
             janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-
             // Criar os componentes gráficos
             JPanel painel = new JPanel();
             painel.setLayout(new BorderLayout());
             SensorControl sensorControl = new SensorControl("_", "Humidade - " + area, "%",
                     0, 100, 1, 50,
-                    valor -> System.out.println(new HumiditySensorEvent(area, valor)));
+                    valor -> {
+                        HumiditySensorEvent evento = new HumiditySensorEvent(area, valor);
+                        System.out.println(evento);
+                        try {
+                            ligacao.send(evento);
+                        } catch (IOException e) {
+                            System.err.println("Perdi a ligação ao servidor: " + e.getMessage());
+                        }
+                    });
             painel.add(sensorControl, BorderLayout.CENTER);
             janela.setContentPane(painel);
             janela.setLocation(600, 400);
