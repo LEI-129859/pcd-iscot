@@ -93,4 +93,10 @@ public class ClientHandler extends Thread {
 		} catch (IOException ignored) {
 		}
 	}
+
+	public synchronized void send(Event event) throws IOException {
+		out.writeObject(event);
+		out.flush();
+		out.reset();
+	}
 }
