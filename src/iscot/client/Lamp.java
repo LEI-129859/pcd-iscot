@@ -42,9 +42,6 @@ public class Lamp extends ActuatorWindow {
 
 	Lamp lampada = new Lamp(area);
 	lampada.mostrar();
-	Thread.sleep(2000);
-	lampada.receive(new AreaLightingOrderEvent(area, true, 100));
-	Thread.sleep(2000);
-	lampada.receive(new AreaLightingOrderEvent(area, false, 100));
+	lampada.ouvirServidor(ligacao);
 	}
 }

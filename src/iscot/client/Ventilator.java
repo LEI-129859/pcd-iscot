@@ -47,9 +47,6 @@ public class Ventilator extends ActuatorWindow {
 
 		Ventilator v = new Ventilator(area);
 		v.mostrar();
-		Thread.sleep(2000);
-		v.receive(new AreaVentilationOrderEvent(area, true));
-		Thread.sleep(2000);
-		v.receive(new AreaVentilationOrderEvent(area, false));
+		v.ouvirServidor(ligacao);
 	}
 }

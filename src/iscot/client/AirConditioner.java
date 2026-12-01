@@ -65,11 +65,6 @@ public class AirConditioner extends ActuatorWindow {
 
 		AirConditioner ac = new AirConditioner(area);
 		ac.mostrar();
-		Thread.sleep(2000);
-		ac.receive(new AreaTemperatureOrderEvent(area, AirConditioningMode.Frio, 22));
-		Thread.sleep(2000);
-		ac.receive(new AreaVentilationOrderEvent(area, true));
-		Thread.sleep(2000);
-		ac.receive(new AreaTemperatureOrderEvent(area, AirConditioningMode.Desligado, 22));
+		ac.ouvirServidor(ligacao);
 	}
 }
