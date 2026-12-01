@@ -1,6 +1,7 @@
 package iscot.client;
 
 import java.awt.BorderLayout;
+import java.io.IOException;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -32,6 +33,24 @@ public abstract class ActuatorWindow implements Actuator {
 	public final void receive(HighLevelOrderEvent event) {
 		if (event.getArea() != area) return;
 		apply(event);
+	}
+
+	public void ouvirServidor(ServerConnection ligacao) {
+		Thread leitor = new Thread(() -> {
+			try {
+				while(true) {
+					Object recebido = ligacao.getIn(). readObject();
+					if(recebido instanceof HighLevelOrderEvent) {
+						receive((HighLevelOrderEvent) recebido);
+					}
+				}
+			} catch (IOException | ClassNotFoundException e) {
+            	System.out.println("Ligação ao servidor terminou");
+			} finally {
+                ligacao.close();
+            }
+		});
+		leitor.start();
 	}
 
 	protected abstract void apply(HighLevelOrderEvent event);

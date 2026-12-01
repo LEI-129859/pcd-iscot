@@ -51,9 +51,6 @@ public class Irrigation extends ActuatorWindow {
 
 		Irrigation r = new Irrigation(area);
 		r.mostrar();
-		Thread.sleep(2000);
-		r.receive(new AreaIrrigationOrderEvent(area, true, 2, 15));
-		Thread.sleep(2000);
-		r.receive(new AreaIrrigationOrderEvent(area, false, 2, 15));
+		r.ouvirServidor(ligacao);
 	}
 }
