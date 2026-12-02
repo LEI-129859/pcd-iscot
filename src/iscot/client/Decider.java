@@ -1,10 +1,12 @@
 package iscot.client;
 
 import java.io.IOException;
+
+import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
 import iscot.enums.Type;
-import iscot.events.order.HighLevelOrderEvent;
-import iscot.events.sensor.SensorEvent;
+import iscot.events.order.*;
+import iscot.events.sensor.*;
 
 public class Decider {
 
@@ -39,6 +41,44 @@ public class Decider {
 
     private void processarEvento(SensorEvent evento) {
         System.out.println("Decisor de " + area + " recebeu: " + evento);
+        HighLevelOrderEvent ordem = decidir(evento);
+        if (ordem != null) {
+            System.out.println("  -> decidi: " + ordem);   // no t18 isto passa a ser ligacao.send(ordem)
+        }
+    }
+
+    private HighLevelOrderEvent decidir(SensorEvent evento) {
+        double valor = evento.getValue();
+
+        if (evento instanceof LightSensorEvent) {
+            if (valor < 500) {
+                return new AreaLightingOrderEvent(area, true, 100);    // escuro: acende
+            }
+            return new AreaLightingOrderEvent(area, false, 0);         // claro: apaga
+        }
+
+        if (evento instanceof TemperatureSensorEvent) {
+            if (valor > 26) {
+                return new AreaTemperatureOrderEvent(area, AirConditioningMode.Frio, 22);
+            }
+            if (valor < 18) {
+                return new AreaTemperatureOrderEvent(area, AirConditioningMode.Aquecimento, 22);
+            }
+            return new AreaTemperatureOrderEvent(area, AirConditioningMode.Desligado, 22);  // tem de estar entre 16 e 30
+        }
+
+        if (evento instanceof GroundMoistureSensorEvent) {
+            if (valor < 30) {
+                return new AreaIrrigationOrderEvent(area, true, 1, 15);   // solo seco: rega zona 1, 15 min
+            }
+            return new AreaIrrigationOrderEvent(area, false, 1, 0);
+        }
+
+        if (evento instanceof HumiditySensorEvent) {
+            return new AreaVentilationOrderEvent(area, valor > 70);       // húmido: liga; senão desliga
+        }
+
+        return null;   // tipo de sensor desconhecido: não há ordem
     }
 
     public static void main(String[] args) {
