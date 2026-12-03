@@ -1,16 +1,54 @@
 package iscot.server;
 
+import iscot.enums.Areas;
+import iscot.enums.Type;
+import iscot.events.Event;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class Server {
 
 	private final int port;
 	private int nextDeviceId = 1;
+	private final Map<Type, EventQueue> filas = new HashMap<>();
+	private final List<ClientHandler> clientes = new ArrayList<>();
 
 	public Server(int port) {
 		this.port = port;
+		filas.put(Type.SENSOR, new EventQueue());
+		filas.put(Type.DECIDER, new EventQueue());
+		filas.put(Type.ACTUATOR, new EventQueue());
+	}
+	
+	public EventQueue getFila(Type tipo) {
+		return filas.get(tipo);
+	}
+
+	public synchronized void addClient(ClientHandler c){
+		clientes.add(c);
+	}
+
+	public synchronized void removeClient(ClientHandler c) {
+		clientes.remove(c);
+	}
+
+	public synchronized List<ClientHandler> getSubscritos(Type tipo, Areas area) {
+		List<ClientHandler> r = new ArrayList<>();
+		for (ClientHandler c : clientes) {
+			if (c.getType() == tipo && c.getArea() == area) {
+				r.add(c);
+			} 
+		}
+		return r;
+	}
+
+	public void publicar(Type tipo, Event e) {
+		filas.get(tipo).put(e);
 	}
 
 	public synchronized int newDeviceId() {
