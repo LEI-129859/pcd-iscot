@@ -23,11 +23,9 @@ public class Irrigation extends ActuatorWindow {
 	protected void apply(HighLevelOrderEvent event) {
 		if (event instanceof AreaIrrigationOrderEvent) {
 			AreaIrrigationOrderEvent o = (AreaIrrigationOrderEvent) event;
-			icone.setZona(o.getZone());
-			icone.setDuracao(o.getDuration());
 			icone.setAtiva(o.isActive());
 			history.log(o.isActive()
-					? "Rega ligada (zona " + o.getZone() + ", " + o.getDuration() + " min)"
+					? "Rega ligada"
 					: "Rega desligada");
 		}
 	}

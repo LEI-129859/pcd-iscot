@@ -5,20 +5,17 @@ import iscot.enums.Areas;
 public class AreaLightingOrderEvent extends HighLevelOrderEvent {
     private static final long serialVersionUID = 1L;
 
-    private final boolean active;    
-    private final int intensity;     
+    private final boolean active;
 
-    public AreaLightingOrderEvent(Areas area, boolean active, int intensity) {
+    public AreaLightingOrderEvent(Areas area, boolean active) {
         super(area);
         this.active = active;
-        this.intensity = intensity;
     }
 
     public boolean isActive() { return active; }
-    public int getIntensity() { return intensity; }
 
     @Override
     public String toString() {
-        return super.toString() + ", active=" + active + ", intensity=" + intensity + "]";
+        return super.toString() + ", active=" + active + "]";
     }
 }

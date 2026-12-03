@@ -20,7 +20,6 @@ public class Lamp extends ActuatorWindow {
 	protected void apply(HighLevelOrderEvent event) {
 		if (event instanceof AreaLightingOrderEvent) {
 			AreaLightingOrderEvent o = (AreaLightingOrderEvent) event;
-			icone.setIntensidade(o.getIntensity());
 			icone.setLigada(o.isActive());
 			history.log(o.isActive() ? "Lâmpada ligada" : "Lâmpada desligada");
 		}
