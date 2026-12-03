@@ -6,8 +6,7 @@ import iscot.enums.Type;
 import iscot.events.sensor.LightSensorEvent;
 import java.awt.BorderLayout;
 import java.io.IOException;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.*;
 
 public class LightSensor {
 
@@ -48,5 +47,16 @@ public class LightSensor {
         janela.pack();
         janela.setMinimumSize(janela.getSize());
         janela.setVisible(true);
+
+        Runnable avisarEFechar = () -> {
+            JOptionPane.showMessageDialog(janela,
+                    "Perdi a ligação ao servidor.\nO sensor vai fechar.",
+                    "Servidor em baixo", JOptionPane.ERROR_MESSAGE);
+            janela.dispose();
+        };
+
+        Runnable quandoCair = () -> SwingUtilities.invokeLater(avisarEFechar);
+
+        ligacao.vigiarServidor(quandoCair);
     }
 }

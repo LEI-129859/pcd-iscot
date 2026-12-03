@@ -2,8 +2,7 @@ package iscot.client;
 
 import java.awt.BorderLayout;
 import java.io.IOException;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.*;
 
 import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
@@ -52,5 +51,16 @@ public class TemperatureSensor {
         janela.pack();
         janela.setMinimumSize(janela.getSize());
         janela.setVisible(true);
+
+        Runnable avisarEFechar = () -> {
+            JOptionPane.showMessageDialog(janela,
+                    "Perdi a ligação ao servidor.\nO sensor vai fechar.",
+                    "Servidor em baixo", JOptionPane.ERROR_MESSAGE);
+            janela.dispose();
+        };
+
+        Runnable quandoCair = () -> SwingUtilities.invokeLater(avisarEFechar);
+
+        ligacao.vigiarServidor(quandoCair);
     }
 }

@@ -4,8 +4,7 @@ package iscot.client;
 
 import java.awt.BorderLayout;
 import java.io.IOException;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.*;
 
 import iscot.events.sensor.HumiditySensorEvent;
 import iscot.client.gui.LightIcon;
@@ -66,6 +65,17 @@ public class HumiditySensor {
             janela.setMinimumSize(janela.getSize());
             janela.pack();
             janela.setVisible(true);
+
+            Runnable avisarEFechar = () -> {
+                JOptionPane.showMessageDialog(janela,
+                        "Perdi a ligação ao servidor.\nO sensor vai fechar.",
+                        "Servidor em baixo", JOptionPane.ERROR_MESSAGE);
+                janela.dispose();
+            };
+
+            Runnable quandoCair = () -> SwingUtilities.invokeLater(avisarEFechar);
+
+            ligacao.vigiarServidor(quandoCair);
 
         }
     }

@@ -53,4 +53,20 @@ public class ServerConnection {
 		} catch (IOException ignored) {
 		}
 	}
+
+	// thread para verificar quando é que o servidor cai
+	public void vigiarServidor(Runnable quandoCair) {
+		Thread vigia = new Thread (() -> {
+			try {
+				while(true) {
+					in.readObject();
+				}
+			} catch (IOException | ClassNotFoundException e) {
+                close();
+				quandoCair.run();
+            }
+		});
+		vigia.start();
+	}
+
 }
