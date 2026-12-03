@@ -25,12 +25,11 @@ public class AirConditioner extends ActuatorWindow {
 	protected void apply(HighLevelOrderEvent event) {
 		if (event instanceof AreaTemperatureOrderEvent) {
 			AreaTemperatureOrderEvent o = (AreaTemperatureOrderEvent) event;
-			icone.setTemperatura(o.getTemperature());
 			icone.setModo(o.getMode());
 			if (o.getMode() == AirConditioningMode.Desligado)
 				history.log("Ar condicionado desligado");
 			else
-				history.log("Ar condicionado em " + o.getMode() + " a " + o.getTemperature() + " °C");
+				history.log("Ar condicionado em " + o.getMode());
 		} else if (event instanceof AreaVentilationOrderEvent) {
 			AreaVentilationOrderEvent o = (AreaVentilationOrderEvent) event;
 			AirConditioningMode atual = icone.getModo();

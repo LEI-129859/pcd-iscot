@@ -52,26 +52,26 @@ public class Decider {
 
         if (evento instanceof LightSensorEvent) {
             if (valor < 500) {
-                return new AreaLightingOrderEvent(area, true, 100);    // escuro: acende
+                return new AreaLightingOrderEvent(area, true);    // escuro: acende
             }
-            return new AreaLightingOrderEvent(area, false, 0);         // claro: apaga
+            return new AreaLightingOrderEvent(area, false);   // claro: apaga
         }
 
         if (evento instanceof TemperatureSensorEvent) {
             if (valor > 26) {
-                return new AreaTemperatureOrderEvent(area, AirConditioningMode.Frio, 22);
+                return new AreaTemperatureOrderEvent(area, AirConditioningMode.Frio);
             }
             if (valor < 18) {
-                return new AreaTemperatureOrderEvent(area, AirConditioningMode.Aquecimento, 22);
+                return new AreaTemperatureOrderEvent(area, AirConditioningMode.Aquecimento);
             }
-            return new AreaTemperatureOrderEvent(area, AirConditioningMode.Desligado, 22);  // tem de estar entre 16 e 30
+            return new AreaTemperatureOrderEvent(area, AirConditioningMode.Desligado);
         }
 
         if (evento instanceof GroundMoistureSensorEvent) {
             if (valor < 30) {
-                return new AreaIrrigationOrderEvent(area, true, 1, 15);   // solo seco: rega zona 1, 15 min
+                return new AreaIrrigationOrderEvent(area, true);    // solo seco: liga a rega
             }
-            return new AreaIrrigationOrderEvent(area, false, 1, 0);
+            return new AreaIrrigationOrderEvent(area, false);
         }
 
         if (evento instanceof HumiditySensorEvent) {
