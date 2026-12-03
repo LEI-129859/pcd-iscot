@@ -57,6 +57,9 @@ public class Server {
 
 	public void run() throws IOException {
 		try (ServerSocket serverSocket = new ServerSocket(port)) {
+			// arranca quem tira eventos de cada fila e os entrega aos clientes certos
+			new Dispatcher(this, filas.get(Type.SENSOR), Type.DECIDER).start();     // sensores -> decisores
+			new Dispatcher(this, filas.get(Type.DECIDER), Type.ACTUATOR).start();   // decisores -> atuadores
 			System.out.println("Servidor à espera de clientes no porto " + port);
 			while (true) {
 				Socket socket = serverSocket.accept();
