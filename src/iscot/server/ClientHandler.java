@@ -45,8 +45,9 @@ public class ClientHandler extends Thread {
                 System.out.println("Enviado " + e.getClass().getSimpleName() + " ao cliente " + deviceId);
             } catch (IOException ex) {
                 System.out.println("Falhou o envio ao cliente " + deviceId);
-            }
-            finally{
+                server.removeClient(this);
+                close();
+            } finally {
                 latch.countdown();
             }
         }).start();
