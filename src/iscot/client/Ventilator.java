@@ -1,14 +1,15 @@
 package iscot.client;
 
-import java.io.IOException;
-import iscot.enums.Type;
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.order.AreaVentilationOrderEvent;
 import iscot.events.order.HighLevelOrderEvent;
+import java.io.IOException;
 
 public class Ventilator extends ActuatorWindow {
 	private final VentilatorIcon icone;
+	private boolean ligado = false;   // estado atual (só mexe nele a thread que lê do servidor)
 
 	public Ventilator(Areas area) {
 		this(area, new VentilatorIcon());
@@ -23,6 +24,8 @@ public class Ventilator extends ActuatorWindow {
 	protected void apply(HighLevelOrderEvent event) {
 		if (event instanceof AreaVentilationOrderEvent) {
 			AreaVentilationOrderEvent o = (AreaVentilationOrderEvent) event;
+			if (ligado == o.isActive()) return; 
+			ligado = o.isActive();
 			icone.setLigado(o.isActive());
 			history.log(o.isActive() ? "Ventilador ligado" : "Ventilador desligado");
 		}
