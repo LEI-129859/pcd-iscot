@@ -1,14 +1,15 @@
 package iscot.client;
 
-import java.io.IOException;
-import iscot.enums.Type;
 import iscot.client.gui.IrrigationIcon;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.order.AreaIrrigationOrderEvent;
 import iscot.events.order.HighLevelOrderEvent;
+import java.io.IOException;
 
 public class Irrigation extends ActuatorWindow {
 	private final IrrigationIcon icone;
+	private boolean ativa = false; 
 
 	public Irrigation(Areas area) {
 		this(area, new IrrigationIcon());
@@ -23,6 +24,7 @@ public class Irrigation extends ActuatorWindow {
 	protected void apply(HighLevelOrderEvent event) {
 		if (event instanceof AreaIrrigationOrderEvent) {
 			AreaIrrigationOrderEvent o = (AreaIrrigationOrderEvent) event;
+			if (ativa == o.isActive()) return;  
 			icone.setAtiva(o.isActive());
 			history.log(o.isActive()
 					? "Rega ligada"

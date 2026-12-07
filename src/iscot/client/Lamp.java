@@ -1,14 +1,15 @@
 package iscot.client;
 
-import java.io.IOException;
-import iscot.enums.Type;
 import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.order.AreaLightingOrderEvent;
 import iscot.events.order.HighLevelOrderEvent;
+import java.io.IOException;
 
 public class Lamp extends ActuatorWindow {
 	private final LightIcon icone;
+	private boolean ligada = false;   // estado atual (só mexe nele a thread que lê do servidor)
 
 	public Lamp(Areas area) { this(area, new LightIcon()); }
 	private Lamp(Areas area, LightIcon icone) {
@@ -20,6 +21,8 @@ public class Lamp extends ActuatorWindow {
 	protected void apply(HighLevelOrderEvent event) {
 		if (event instanceof AreaLightingOrderEvent) {
 			AreaLightingOrderEvent o = (AreaLightingOrderEvent) event;
+			if (ligada == o.isActive()) return;  
+			ligada = o.isActive();
 			icone.setLigada(o.isActive());
 			history.log(o.isActive() ? "Lâmpada ligada" : "Lâmpada desligada");
 		}
