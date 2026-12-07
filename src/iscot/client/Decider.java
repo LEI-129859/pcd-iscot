@@ -43,7 +43,12 @@ public class Decider {
         System.out.println("Decisor de " + area + " recebeu: " + evento);
         HighLevelOrderEvent ordem = decidir(evento);
         if (ordem != null) {
-            System.out.println("  -> decidi: " + ordem);   // no t18 isto passa a ser ligacao.send(ordem)
+            try {
+                ligacao.send(ordem);
+                System.out.println("  -> decidi: " + ordem);   // no t18 isto passa a ser ligacao.send(ordem)
+            } catch (IOException e) {
+                System.err.println("Não consegui enviar a ordem: " + e.getMessage());
+            }
         }
     }
 
