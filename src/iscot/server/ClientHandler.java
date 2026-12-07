@@ -38,6 +38,20 @@ public class ClientHandler extends Thread {
         return false; // ACTUATOR não publica nada (até à fase 8)
     }
 
+    public void entregar(Event e, ModifiedCountdownLatch latch) {
+        new Thread(() -> {
+            try {
+                send(e);
+                System.out.println("Enviado " + e.getClass().getSimpleName() + " ao cliente " + deviceId);
+            } catch (IOException ex) {
+                System.out.println("Falhou o envio ao cliente " + deviceId);
+            }
+            finally{
+                latch.countdown();
+            }
+        }).start();
+    }
+
     @Override
     public void run() {
         try {
