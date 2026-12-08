@@ -4,8 +4,6 @@ import iscot.client.gui.ActionHistory;
 import iscot.enums.Areas;
 import iscot.events.order.HighLevelOrderEvent;
 import java.awt.BorderLayout;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.io.IOException;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -48,19 +46,15 @@ public abstract class ActuatorWindow implements Actuator {
     public void ouvirServidor(ServerConnection ligacao) {
 
         // ao fechar a janela, fecha também a ligação: o servidor vê o cliente a desligar-se
-        janela.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosed(WindowEvent e) {
-                ligacao.close();
-            }
-        });
-		
+        ligacao.fecharComJanela(janela);
+
         Thread leitor = new Thread(() -> {
             try {
                 while (true) {
                     Object recebido = ligacao.getIn().readObject();
                     if (recebido instanceof HighLevelOrderEvent) {
                         receive((HighLevelOrderEvent) recebido);
+                        ligacao.confirmar((HighLevelOrderEvent) recebido);   // confirma sempre, senão o servidor fica à espera
                     }
                 }
             } catch (IOException | ClassNotFoundException e) {

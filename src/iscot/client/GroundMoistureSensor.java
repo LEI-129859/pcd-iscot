@@ -1,13 +1,12 @@
 package iscot.client;
 
-import java.awt.BorderLayout;
-import java.io.IOException;
-import javax.swing.*;
-
 import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.sensor.GroundMoistureSensorEvent;
+import java.awt.BorderLayout;
+import java.io.IOException;
+import javax.swing.*;
 
 public class GroundMoistureSensor {
 
@@ -53,15 +52,6 @@ public class GroundMoistureSensor {
         janela.setMinimumSize(janela.getSize());
         janela.setVisible(true);
 
-        Runnable avisarEFechar = () -> {
-            JOptionPane.showMessageDialog(janela,
-                    "Perdi a ligação ao servidor.\nO sensor vai fechar.",
-                    "Servidor em baixo", JOptionPane.ERROR_MESSAGE);
-            janela.dispose();
-        };
-
-        Runnable quandoCair = () -> SwingUtilities.invokeLater(avisarEFechar);
-
-        ligacao.vigiarServidor(quandoCair);
+        ligacao.ligarAJanela(janela);
     }
 }

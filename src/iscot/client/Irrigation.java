@@ -8,49 +8,51 @@ import iscot.events.order.HighLevelOrderEvent;
 import java.io.IOException;
 
 public class Irrigation extends ActuatorWindow {
-	private final IrrigationIcon icone;
-	private boolean ativa = false; 
 
-	public Irrigation(Areas area) {
-		this(area, new IrrigationIcon());
-	}
+    private final IrrigationIcon icone;
+    private boolean ligada = false;
 
-	private Irrigation(Areas area, IrrigationIcon icone) {
-		super("Rega", area, icone);
-		this.icone = icone;
-	}
+    public Irrigation(Areas area) {
+        this(area, new IrrigationIcon());
+    }
 
-	@Override
-	protected void apply(HighLevelOrderEvent event) {
-		if (event instanceof AreaIrrigationOrderEvent) {
-			AreaIrrigationOrderEvent o = (AreaIrrigationOrderEvent) event;
-			if (ativa == o.isActive()) return;  
-			icone.setAtiva(o.isActive());
-			history.log(o.isActive()
-					? "Rega ligada"
-					: "Rega desligada");
-		}
-	}
+    private Irrigation(Areas area, IrrigationIcon icone) {
+        super("Rega", area, icone);
+        this.icone = icone;
+    }
 
-	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3) {
-			System.err.println("Invalid arguments!");
-			return;
-		}
-		Areas area = Areas.valueOf(args[2]);
+    @Override
+    protected void apply(HighLevelOrderEvent event) {
+        if (event instanceof AreaIrrigationOrderEvent) {
+            AreaIrrigationOrderEvent o = (AreaIrrigationOrderEvent) event;
+            if (ligada == o.isActive()) {
+                return;
+            }
+			ligada = o.isActive();
+            icone.setAtiva(o.isActive());
+            history.log(o.isActive() ? "Rega ligada" : "Rega desligada");
+        }
+    }
 
-		// liga ao servidor e regista-se como atuador
-		ServerConnection ligacao;
-		try {
-			ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
-		} catch (IOException e) {
-			System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
-			return;
-		}
-		System.out.println("Ligado ao servidor com o id " + ligacao.getDeviceId());
+    public static void main(String[] args) throws InterruptedException {
+        if (args.length != 3) {
+            System.err.println("Invalid arguments!");
+            return;
+        }
+        Areas area = Areas.valueOf(args[2]);
 
-		Irrigation r = new Irrigation(area);
-		r.mostrar();
-		r.ouvirServidor(ligacao);
-	}
+        // liga ao servidor e regista-se como atuador
+        ServerConnection ligacao;
+        try {
+            ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
+        } catch (IOException e) {
+            System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
+            return;
+        }
+        System.out.println("Ligado ao servidor com o id " + ligacao.getDeviceId());
+
+        Irrigation r = new Irrigation(area);
+        r.mostrar();
+        r.ouvirServidor(ligacao);
+    }
 }

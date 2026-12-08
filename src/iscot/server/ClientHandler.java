@@ -2,6 +2,7 @@ package iscot.server;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
+import iscot.events.ConsumptionAck;
 import iscot.events.Event;
 import iscot.events.RegistrationEvent;
 import iscot.events.RegistrationReply;
@@ -23,6 +24,10 @@ public class ClientHandler extends Thread {
     private Type type;
     private Areas area;
 
+    // evento que este cliente tem de confirmar e o latch onde se faz o countdown
+    private Event pendente;
+    private ModifiedCountdownLatch latchPendente;
+
     public ClientHandler(Server server, Socket socket) {
         this.server = server;
         this.socket = socket;
@@ -39,18 +44,41 @@ public class ClientHandler extends Thread {
     }
 
     public void entregar(Event e, ModifiedCountdownLatch latch) {
-        new Thread(() -> {
-            try {
-                send(e);
-                System.out.println("Enviado " + e.getClass().getSimpleName() + " ao cliente " + deviceId);
-            } catch (IOException ex) {
-                System.out.println("Falhou o envio ao cliente " + deviceId);
-                server.removeClient(this);
-                close();
-            } finally {
-                latch.countdown();
-            }
-        }).start();
+        synchronized (this) {
+            // regista antes de enviar, para a confirmação nunca chegar antes do registo
+            pendente = e;
+            latchPendente = latch;
+        }
+        try {
+            send(e);
+            System.out.println("Enviado " + e.getClass().getSimpleName() + " ao cliente " + deviceId);
+        } catch (IOException ex) {
+            System.out.println("Falhou o envio ao cliente " + deviceId);
+            libertarPendente(); // não vai confirmar: não vale a pena esperar por ele
+            server.removeClient(this);
+            close();
+        }
+    }
+
+    /**
+     * Chamado pela thread deste cliente quando ele confirma o consumo de um
+     * evento.
+     */
+    private synchronized void confirmar(ConsumptionAck ack) {
+        if (pendente == null || !pendente.getId().equals(ack.getEventId())) {
+            return; // confirmação atrasada: o evento já tinha expirado por timeout
+        }
+        latchPendente.countdown();
+        pendente = null;
+        latchPendente = null;
+    }
+
+    private synchronized void libertarPendente() {
+        if (latchPendente != null) {
+            latchPendente.countdown();
+        }
+        pendente = null;
+        latchPendente = null;
     }
 
     @Override
@@ -68,7 +96,12 @@ public class ClientHandler extends Thread {
 
             // ciclo que lê os eventos que o cliente envia, até ele se desligar
             while (true) {
-                Event evento = (Event) in.readObject();
+                Object recebido = in.readObject();
+                if (recebido instanceof ConsumptionAck) {
+                    confirmar((ConsumptionAck) recebido);
+                    continue;
+                }
+                Event evento = (Event) recebido;
                 System.out.println("Recebido do cliente " + deviceId + " " + evento);
 
                 if (tipoValido(evento)) {

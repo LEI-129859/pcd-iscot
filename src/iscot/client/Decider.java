@@ -28,6 +28,7 @@ public class Decider {
                         if (evento.getArea() == area) {
                             processarEvento(evento);
                         }
+                        ligacao.confirmar(evento);   // confirma sempre, senão o servidor fica à espera
                     }
                 }
             } catch (IOException | ClassNotFoundException e) {
