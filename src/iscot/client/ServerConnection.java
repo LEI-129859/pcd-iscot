@@ -16,91 +16,95 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+/** Ligação de um cliente (sensor, decisor ou atuador) ao servidor, usada por todos os clientes. */
 public class ServerConnection {
 
     private final Socket socket;
-    private final ObjectOutputStream out;
-    private final ObjectInputStream in;
-    private final int deviceId;
+    private final ObjectOutputStream saida;
+    private final ObjectInputStream entrada;
+    private final int idDispositivo;
 
-    public ServerConnection(String host, int port, Type type, Areas area) throws IOException {
-        socket = new Socket(host, port);
-        out = new ObjectOutputStream(socket.getOutputStream());
-        out.flush();
-        in = new ObjectInputStream(socket.getInputStream());
+    /** Liga-se ao servidor e regista-se; lança IOException se o servidor recusar. */
+    public ServerConnection(String endereco, int porto, Type tipo, Areas area) throws IOException {
+        socket = new Socket(endereco, porto);
+        saida = new ObjectOutputStream(socket.getOutputStream());
+        saida.flush();
+        entrada = new ObjectInputStream(socket.getInputStream());
 
-        out.writeObject(new RegistrationEvent(type, area));
-        out.flush();
+        saida.writeObject(new RegistrationEvent(tipo, area));
+        saida.flush();
         try {
-            RegistrationReply reply = (RegistrationReply) in.readObject();
-            if (!reply.isAccepted()) {
+            RegistrationReply resposta = (RegistrationReply) entrada.readObject();
+            if (!resposta.isAceite()) {
                 socket.close();
-                throw new IOException("Servidor recusou a ligação: " + reply.getMessage());
+                throw new IOException("Servidor recusou a ligação: " + resposta.getMensagem());
             }
-            deviceId = reply.getDeviceId();
+            idDispositivo = resposta.getIdDispositivo();
         } catch (ClassNotFoundException e) {
             throw new IOException(e);
         }
     }
 
-    public int getDeviceId() {
-        return deviceId;
+    public int getIdDispositivo() {
+        return idDispositivo;
     }
 
-    public synchronized void send(Event event) throws IOException {
-        out.writeObject(event);
-        out.flush();
+    public synchronized void enviar(Event evento) throws IOException {
+        saida.writeObject(evento);
+        saida.flush();
     }
 
     /** Diz ao servidor que este cliente consumiu o evento (countdown no latch do servidor). */
     public synchronized void confirmar(Event evento) throws IOException {
-        out.writeObject(new ConsumptionAck(evento.getId()));
-        out.flush();
+        saida.writeObject(new ConsumptionAck(evento.getId()));
+        saida.flush();
     }
 
-    public ObjectInputStream getIn() {
-        return in;
+    public ObjectInputStream getEntrada() {
+        return entrada;
     }
 
-    public void close() {
+    public void fechar() {
         try {
             socket.close();
         } catch (IOException ignored) {
         }
     }
 
-    // thread para verificar quando é que o servidor cai
+    /** Põe a janela num sítio diferente para cada cliente (pelo id), para não abrirem umas por cima das outras. */
+    public void posicionar(JFrame janela) {
+        int i = idDispositivo - 1;
+        int coluna = i % 6;
+        int linha = (i / 6) % 3;
+        janela.setLocation(20 + coluna * 280, 20 + linha * 300);
+    }
+
+    /** Thread que fica a ler do servidor só para perceber quando a ligação cai (usada pelos sensores). */
     public void vigiarServidor(Runnable quandoCair) {
         Thread vigia = new Thread(() -> {
             try {
                 while (true) {
-                    in.readObject();
+                    entrada.readObject();
                 }
             } catch (IOException | ClassNotFoundException e) {
-                close();
+                fechar();
                 quandoCair.run();
             }
         });
         vigia.start();
     }
 
-    /**
-     * Ao fechar a janela, fecha também a ligação: o servidor vê o cliente a
-     * desligar-se.
-     */
+    /** Ao fechar a janela, fecha também a ligação: o servidor vê o cliente a desligar-se. */
     public void fecharComJanela(JFrame janela) {
         janela.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
-                close();
+                fechar();
             }
         });
     }
 
-    /**
-     * Para os sensores: fecha a ligação quando a janela fecha e, se o servidor
-     * cair, avisa o utilizador e fecha a janela.
-     */
+    /** Para os sensores: fecha a ligação com a janela e, se o servidor cair, avisa e fecha a janela. */
     public void ligarAJanela(JFrame janela) {
         fecharComJanela(janela);
         vigiarServidor(() -> SwingUtilities.invokeLater(() -> {
@@ -113,5 +117,4 @@ public class ServerConnection {
             janela.dispose();
         }));
     }
-
 }

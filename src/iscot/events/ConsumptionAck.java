@@ -9,11 +9,11 @@ import java.io.Serializable;
 public class ConsumptionAck implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private final String eventId;
+    private final String idEvento;
 
-    public ConsumptionAck(String eventId) {
-        this.eventId = eventId;
+    public ConsumptionAck(String idEvento) {
+        this.idEvento = idEvento;
     }
 
-    public String getEventId() { return eventId; }
+    public String getIdEvento() { return idEvento; }
 }

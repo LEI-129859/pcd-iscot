@@ -4,16 +4,18 @@ import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.Event;
 
+/** Leitura de um sensor (o valor depende do sensor: lux, ºC ou %). */
 public abstract class SensorEvent extends Event {
-	private static final long serialVersionUID = 1L;
-	private final double value;
+    private static final long serialVersionUID = 1L;
+    private final double valor;
 
-	protected SensorEvent(Areas area, double value) {
-		super(Type.SENSOR, area);
-		this.value = value;
-	}
-	public double getValue() { return value; }
+    protected SensorEvent(Areas area, double valor) {
+        super(Type.SENSOR, area);
+        this.valor = valor;
+    }
 
-	@Override
-	public String toString() { return super.toString() + ", value=" + value + "]"; }
+    public double getValor() { return valor; }
+
+    @Override
+    public String toString() { return super.toString() + ", valor=" + valor + "]"; }
 }

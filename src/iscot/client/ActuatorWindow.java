@@ -9,10 +9,14 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+/**
+ * Base dos atuadores: janela com o ícone e o histórico, e a thread que lê as ordens
+ * do servidor. Cada atuador só tem de dizer, em aplicar(), o que faz com cada ordem.
+ */
 public abstract class ActuatorWindow implements Actuator {
 
     protected final Areas area;
-    protected final ActionHistory history = new ActionHistory();
+    protected final ActionHistory historico = new ActionHistory();
     private final JFrame janela;
 
     protected ActuatorWindow(String titulo, Areas area, JComponent icone) {
@@ -21,14 +25,10 @@ public abstract class ActuatorWindow implements Actuator {
         janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         JPanel painel = new JPanel(new BorderLayout());
         painel.add(icone, BorderLayout.CENTER);
-        painel.add(history, BorderLayout.SOUTH);
+        painel.add(historico, BorderLayout.SOUTH);
         janela.setContentPane(painel);
         janela.pack();
         janela.setMinimumSize(janela.getSize());
-    }
-
-    public void setPosicao(int x, int y) {
-        janela.setLocation(x, y);
     }
 
     public void mostrar() {
@@ -36,35 +36,35 @@ public abstract class ActuatorWindow implements Actuator {
     }
 
     @Override
-    public final void receive(HighLevelOrderEvent event) {
-        if (event.getArea() != area) {
+    public final void receber(HighLevelOrderEvent evento) {
+        if (evento.getArea() != area) {
             return;
         }
-        apply(event);
+        aplicar(evento);
     }
 
     public void ouvirServidor(ServerConnection ligacao) {
-
-        // ao fechar a janela, fecha também a ligação: o servidor vê o cliente a desligar-se
         ligacao.fecharComJanela(janela);
+        ligacao.posicionar(janela);
 
         Thread leitor = new Thread(() -> {
             try {
                 while (true) {
-                    Object recebido = ligacao.getIn().readObject();
+                    Object recebido = ligacao.getEntrada().readObject();
                     if (recebido instanceof HighLevelOrderEvent) {
-                        receive((HighLevelOrderEvent) recebido);
+                        receber((HighLevelOrderEvent) recebido);
                         ligacao.confirmar((HighLevelOrderEvent) recebido);   // confirma sempre, senão o servidor fica à espera
                     }
                 }
             } catch (IOException | ClassNotFoundException e) {
                 System.out.println("Ligação ao servidor terminou");
             } finally {
-                ligacao.close();
+                ligacao.fechar();
             }
         });
         leitor.start();
     }
 
-    protected abstract void apply(HighLevelOrderEvent event);
+    /** Muda o estado do dispositivo conforme a ordem (só é chamado pela thread que lê do servidor). */
+    protected abstract void aplicar(HighLevelOrderEvent evento);
 }

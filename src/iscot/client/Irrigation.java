@@ -7,10 +7,11 @@ import iscot.events.order.AreaIrrigationOrderEvent;
 import iscot.events.order.HighLevelOrderEvent;
 import java.io.IOException;
 
+/** Rega: liga ou desliga com as ordens de irrigação da sua área. */
 public class Irrigation extends ActuatorWindow {
 
     private final IrrigationIcon icone;
-    private boolean ligada = false;
+    private boolean ligada = false;   // só mexe nisto a thread que lê do servidor
 
     public Irrigation(Areas area) {
         this(area, new IrrigationIcon());
@@ -22,26 +23,25 @@ public class Irrigation extends ActuatorWindow {
     }
 
     @Override
-    protected void apply(HighLevelOrderEvent event) {
-        if (event instanceof AreaIrrigationOrderEvent) {
-            AreaIrrigationOrderEvent o = (AreaIrrigationOrderEvent) event;
-            if (ligada == o.isActive()) {
-                return;
+    protected void aplicar(HighLevelOrderEvent evento) {
+        if (evento instanceof AreaIrrigationOrderEvent) {
+            AreaIrrigationOrderEvent ordem = (AreaIrrigationOrderEvent) evento;
+            if (ligada == ordem.isAtivo()) {
+                return; // já está no estado pedido: não regista nada
             }
-			ligada = o.isActive();
-            icone.setAtiva(o.isActive());
-            history.log(o.isActive() ? "Rega ligada" : "Rega desligada");
+            ligada = ordem.isAtivo();
+            icone.setAtiva(ligada);
+            historico.registar(ligada ? "Rega ligada" : "Rega desligada");
         }
     }
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
         if (args.length != 3) {
-            System.err.println("Invalid arguments!");
+            System.err.println("Argumentos inválidos!");
             return;
         }
         Areas area = Areas.valueOf(args[2]);
 
-        // liga ao servidor e regista-se como atuador
         ServerConnection ligacao;
         try {
             ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
@@ -49,10 +49,10 @@ public class Irrigation extends ActuatorWindow {
             System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
             return;
         }
-        System.out.println("Ligado ao servidor com o id " + ligacao.getDeviceId());
+        System.out.println("Ligado ao servidor com o id " + ligacao.getIdDispositivo());
 
-        Irrigation r = new Irrigation(area);
-        r.mostrar();
-        r.ouvirServidor(ligacao);
+        Irrigation rega = new Irrigation(area);
+        rega.mostrar();
+        rega.ouvirServidor(ligacao);
     }
 }

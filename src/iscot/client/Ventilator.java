@@ -7,49 +7,52 @@ import iscot.events.order.AreaVentilationOrderEvent;
 import iscot.events.order.HighLevelOrderEvent;
 import java.io.IOException;
 
+/** Ventilador: liga ou desliga com as ordens de ventilação da sua área. */
 public class Ventilator extends ActuatorWindow {
-	private final VentilatorIcon icone;
-	private boolean ligado = false;   // estado atual (só mexe nele a thread que lê do servidor)
 
-	public Ventilator(Areas area) {
-		this(area, new VentilatorIcon());
-	}
+    private final VentilatorIcon icone;
+    private boolean ligado = false;   // só mexe nisto a thread que lê do servidor
 
-	private Ventilator(Areas area, VentilatorIcon icone) {
-		super("Ventilador", area, icone);
-		this.icone = icone;
-	}
+    public Ventilator(Areas area) {
+        this(area, new VentilatorIcon());
+    }
 
-	@Override
-	protected void apply(HighLevelOrderEvent event) {
-		if (event instanceof AreaVentilationOrderEvent) {
-			AreaVentilationOrderEvent o = (AreaVentilationOrderEvent) event;
-			if (ligado == o.isActive()) return; 
-			ligado = o.isActive();
-			icone.setLigado(o.isActive());
-			history.log(o.isActive() ? "Ventilador ligado" : "Ventilador desligado");
-		}
-	}
+    private Ventilator(Areas area, VentilatorIcon icone) {
+        super("Ventilador", area, icone);
+        this.icone = icone;
+    }
 
-	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3) {
-			System.err.println("Invalid arguments!");
-			return;
-		}
-		Areas area = Areas.valueOf(args[2]);
+    @Override
+    protected void aplicar(HighLevelOrderEvent evento) {
+        if (evento instanceof AreaVentilationOrderEvent) {
+            AreaVentilationOrderEvent ordem = (AreaVentilationOrderEvent) evento;
+            if (ligado == ordem.isAtivo()) {
+                return; // já está no estado pedido: não regista nada
+            }
+            ligado = ordem.isAtivo();
+            icone.setLigado(ligado);
+            historico.registar(ligado ? "Ventilador ligado" : "Ventilador desligado");
+        }
+    }
 
-		// liga ao servidor e regista-se como atuador
-		ServerConnection ligacao;
-		try {
-			ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
-		} catch (IOException e) {
-			System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
-			return;
-		}
-		System.out.println("Ligado ao servidor com o id " + ligacao.getDeviceId());
+    public static void main(String[] args) {
+        if (args.length != 3) {
+            System.err.println("Argumentos inválidos!");
+            return;
+        }
+        Areas area = Areas.valueOf(args[2]);
 
-		Ventilator v = new Ventilator(area);
-		v.mostrar();
-		v.ouvirServidor(ligacao);
-	}
+        ServerConnection ligacao;
+        try {
+            ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
+        } catch (IOException e) {
+            System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
+            return;
+        }
+        System.out.println("Ligado ao servidor com o id " + ligacao.getIdDispositivo());
+
+        Ventilator ventilador = new Ventilator(area);
+        ventilador.mostrar();
+        ventilador.ouvirServidor(ligacao);
+    }
 }

@@ -7,10 +7,11 @@ import iscot.events.order.AreaLightingOrderEvent;
 import iscot.events.order.HighLevelOrderEvent;
 import java.io.IOException;
 
+/** Lâmpada: acende ou apaga com as ordens de iluminação da sua área. */
 public class Lamp extends ActuatorWindow {
 
     private final LightIcon icone;
-    private boolean ligada = false;   // estado atual (só mexe nele a thread que lê do servidor)
+    private boolean ligada = false;   // só mexe nisto a thread que lê do servidor
 
     public Lamp(Areas area) {
         this(area, new LightIcon());
@@ -22,26 +23,25 @@ public class Lamp extends ActuatorWindow {
     }
 
     @Override
-    protected void apply(HighLevelOrderEvent event) {
-        if (event instanceof AreaLightingOrderEvent) {
-            AreaLightingOrderEvent o = (AreaLightingOrderEvent) event;
-            if (ligada == o.isActive()) {
-                return;
+    protected void aplicar(HighLevelOrderEvent evento) {
+        if (evento instanceof AreaLightingOrderEvent) {
+            AreaLightingOrderEvent ordem = (AreaLightingOrderEvent) evento;
+            if (ligada == ordem.isAtivo()) {
+                return; // já está no estado pedido: não regista nada
             }
-            ligada = o.isActive();
-            icone.setLigada(o.isActive());
-            history.log(o.isActive() ? "Lâmpada ligada" : "Lâmpada desligada");
+            ligada = ordem.isAtivo();
+            icone.setLigada(ligada);
+            historico.registar(ligada ? "Lâmpada ligada" : "Lâmpada desligada");
         }
     }
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
         if (args.length != 3) {
-            System.err.println("Invalid arguments!");
+            System.err.println("Argumentos inválidos!");
             return;
         }
         Areas area = Areas.valueOf(args[2]);
 
-        // liga ao servidor e regista-se como atuador
         ServerConnection ligacao;
         try {
             ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
@@ -49,7 +49,7 @@ public class Lamp extends ActuatorWindow {
             System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
             return;
         }
-        System.out.println("Ligado ao servidor com o id " + ligacao.getDeviceId());
+        System.out.println("Ligado ao servidor com o id " + ligacao.getIdDispositivo());
 
         Lamp lampada = new Lamp(area);
         lampada.mostrar();

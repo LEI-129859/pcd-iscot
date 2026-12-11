@@ -6,17 +6,17 @@ import iscot.enums.Areas;
 public class AreaTemperatureOrderEvent extends HighLevelOrderEvent {
     private static final long serialVersionUID = 1L;
 
-    private final AirConditioningMode mode;
+    private final AirConditioningMode modo;
 
-    public AreaTemperatureOrderEvent(Areas area, AirConditioningMode mode) {
+    public AreaTemperatureOrderEvent(Areas area, AirConditioningMode modo) {
         super(area);
-        this.mode = mode;
+        this.modo = modo;
     }
 
-    public AirConditioningMode getMode() { return mode; }
+    public AirConditioningMode getModo() { return modo; }
 
     @Override
     public String toString() {
-        return super.toString() + ", mode=" + mode + "]";
+        return super.toString() + ", modo=" + modo + "]";
     }
 }
