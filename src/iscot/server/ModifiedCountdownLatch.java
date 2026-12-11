@@ -1,18 +1,22 @@
 package iscot.server;
 
+/**
+ * CountDownLatch feito pelo grupo, com a API pedida no enunciado.
+ * O await acorda quando a contagem chega a 0 ou quando passa o tempo dado (em ms).
+ */
 public class ModifiedCountdownLatch {
 
-    private int count;
+    private int contagem;
 
     public ModifiedCountdownLatch(int count) {
-        this.count = count;
+        this.contagem = count;
     }
 
     public synchronized void countdown() {
-        if (count > 0) {
-            count--;
+        if (contagem > 0) {
+            contagem--;
         }
-        if (count == 0) {
+        if (contagem == 0) {
             notifyAll();
         }
     }
@@ -21,7 +25,8 @@ public class ModifiedCountdownLatch {
         long limite = System.currentTimeMillis() + waitPeriod;
         long falta = waitPeriod;
 
-        while(count > 0 && falta > 0) {
+        // o while protege contra acordares falsos: volta a esperar o tempo que ainda falta
+        while (contagem > 0 && falta > 0) {
             wait(falta);
             falta = limite - System.currentTimeMillis();
         }

@@ -8,14 +8,14 @@ import java.awt.BorderLayout;
 import java.io.IOException;
 import javax.swing.*;
 
+/** Sensor de temperatura: cada vez que o slider é largado, envia a leitura ao servidor. */
 public class TemperatureSensor {
 
     public static void main(String[] args) {
         if (args.length != 3) {
-            System.err.println("Invalid arguments!");
+            System.err.println("Argumentos inválidos!");
             return;
         }
-
         Areas area = Areas.valueOf(args[2]);
 
         ServerConnection ligacao;
@@ -25,12 +25,12 @@ public class TemperatureSensor {
             System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
             return;
         }
-
-        System.out.println("Ligação ao servidor com id: " + ligacao.getDeviceId());
+        System.out.println("Ligado ao servidor com o id " + ligacao.getIdDispositivo());
 
         JFrame janela = new JFrame("Temperatura em " + area);
         janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
+        // Criar os componentes gráficos
         JPanel painel = new JPanel(new BorderLayout());
         SensorControl sensorControl = new SensorControl("º", "Temperatura - " + area, "ºC",
                 0, 40, 0.5, 20,
@@ -38,14 +38,14 @@ public class TemperatureSensor {
                     TemperatureSensorEvent evento = new TemperatureSensorEvent(area, valor);
                     System.out.println(evento);
                     try {
-                        ligacao.send(evento);
+                        ligacao.enviar(evento);
                     } catch (IOException e) {
                         System.err.println("Perdi a ligação ao servidor: " + e.getMessage());
                     }
                 });
         painel.add(sensorControl, BorderLayout.CENTER);
         janela.setContentPane(painel);
-        janela.setLocation(600, 400);
+        ligacao.posicionar(janela);
         janela.pack();
         janela.setMinimumSize(janela.getSize());
         janela.setVisible(true);

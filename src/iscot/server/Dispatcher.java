@@ -4,16 +4,20 @@ import iscot.enums.Type;
 import iscot.events.Event;
 import java.util.List;
 
+/**
+ * Consome uma fila (um tópico): entrega o evento da cabeça a todos os subscritores
+ * e só passa ao seguinte quando todos confirmarem ou quando acabar o tempo limite.
+ */
 public class Dispatcher extends Thread {
 
-    private final Server server;
+    private final Server servidor;
     private final EventQueue fila;
     private final Type consumidor;
 
     private static final int TEMPO_LIMITE = 5000; // ms
 
-    public Dispatcher(Server server, EventQueue fila, Type consumidor) {
-        this.server = server;
+    public Dispatcher(Server servidor, EventQueue fila, Type consumidor) {
+        this.servidor = servidor;
         this.fila = fila;
         this.consumidor = consumidor;
     }
@@ -22,8 +26,8 @@ public class Dispatcher extends Thread {
     public void run() {
         try {
             while (true) {
-                Event e = fila.peek(); // bloqueia enquanto a fila está vazia
-                List<ClientHandler> destinos = server.getSubscritos(consumidor, e.getArea());
+                Event e = fila.consultarCabeca(); // bloqueia enquanto a fila está vazia
+                List<ClientHandler> destinos = servidor.getSubscritos(consumidor, e.getArea());
 
                 ModifiedCountdownLatch latch = new ModifiedCountdownLatch(destinos.size());
 
@@ -32,7 +36,7 @@ public class Dispatcher extends Thread {
                 }
 
                 latch.await(TEMPO_LIMITE);
-                fila.removeHead();
+                fila.removerCabeca();
 
                 if (destinos.isEmpty()) {
                     System.out.println("Ninguém subscrito para " + e.getClass().getSimpleName()
@@ -42,5 +46,4 @@ public class Dispatcher extends Thread {
         } catch (InterruptedException ex) {
         }
     }
-
 }
