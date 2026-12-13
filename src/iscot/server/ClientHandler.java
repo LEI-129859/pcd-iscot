@@ -121,6 +121,7 @@ public class ClientHandler extends Thread {
             System.out.println("Cliente " + (idDispositivo == 0 ? "?" : idDispositivo) + " desligou-se");
         } finally {
             servidor.removerCliente(this);
+            libertarPendente();   // se saiu a meio de um evento, o latch não fica à espera dele
             fechar();
         }
     }
