@@ -10,52 +10,35 @@ import iscot.events.Event;
  * A coordenação é feita à mão com synchronized, wait e notifyAll
  * (o enunciado não deixa usar java.util.concurrent).
  *
- * - put(evento): quem publica (ClientHandler de um sensor ou decisor) junta
+ * - adicionar(evento): quem publica (ClientHandler de um sensor ou decisor) junta
  *   o evento ao fim da fila e acorda quem está à espera.
- * - take(): retira o evento da cabeça; se a fila estiver vazia, espera.
- * - peek() + removeHead(): para a fase 7. O evento fica à cabeça enquanto os
- *   clientes subscritos o consomem (latch) e só depois é removido.
+ * - consultarCabeca() + removerCabeca(): o Dispatcher vê o evento da cabeça,
+ *   entrega-o aos subscritores e só o remove depois de todos confirmarem (ou do timeout).
  */
 public class EventQueue {
 
-	private final LinkedList<Event> events = new LinkedList<>();
+    private final LinkedList<Event> eventos = new LinkedList<>();
 
-	/** Junta um evento ao fim da fila e acorda as threads à espera. */
-	public synchronized void put(Event event) {
-		if (event == null)
-			throw new IllegalArgumentException("Evento nulo");
-		events.addLast(event);
-		notifyAll();
-	}
+    /** Junta um evento ao fim da fila e acorda as threads à espera. */
+    public synchronized void adicionar(Event evento) {
+        if (evento == null)
+            throw new IllegalArgumentException("Evento nulo");
+        eventos.addLast(evento);
+        notifyAll();
+    }
 
-	/** Retira e devolve o evento da cabeça. Espera enquanto a fila está vazia. */
-	public synchronized Event take() throws InterruptedException {
-		while (events.isEmpty()) {
-			wait();
-		}
-		return events.removeFirst();
-	}
+    /** Devolve o evento da cabeça sem o retirar. Espera enquanto a fila está vazia. */
+    public synchronized Event consultarCabeca() throws InterruptedException {
+        while (eventos.isEmpty()) {
+            wait();
+        }
+        return eventos.getFirst();
+    }
 
-	/** Devolve o evento da cabeça sem o retirar. Espera enquanto a fila está vazia. */
-	public synchronized Event peek() throws InterruptedException {
-		while (events.isEmpty()) {
-			wait();
-		}
-		return events.getFirst();
-	}
-
-	/** Remove o evento da cabeça (depois de consumido por todos). */
-	public synchronized Event removeHead() {
-		if (events.isEmpty())
-			throw new IllegalStateException("Fila vazia");
-		return events.removeFirst();
-	}
-
-	public synchronized int size() {
-		return events.size();
-	}
-
-	public synchronized boolean isEmpty() {
-		return events.isEmpty();
-	}
+    /** Remove o evento da cabeça (depois de consumido por todos). */
+    public synchronized Event removerCabeca() {
+        if (eventos.isEmpty())
+            throw new IllegalStateException("Fila vazia");
+        return eventos.removeFirst();
+    }
 }

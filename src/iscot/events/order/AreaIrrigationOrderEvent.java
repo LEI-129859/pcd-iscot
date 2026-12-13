@@ -5,18 +5,17 @@ import iscot.enums.Areas;
 public class AreaIrrigationOrderEvent extends HighLevelOrderEvent {
     private static final long serialVersionUID = 1L;
 
-    private final boolean active;
+    private final boolean ativo;
 
-    
-    public AreaIrrigationOrderEvent(Areas area, boolean active) {
-        super(area);                 
-        this.active = active;
+    public AreaIrrigationOrderEvent(Areas area, boolean ativo) {
+        super(area);
+        this.ativo = ativo;
     }
 
-    public boolean isActive() { return active; }
+    public boolean isAtivo() { return ativo; }
 
     @Override
     public String toString() {
-        return super.toString() + ", active=" + active + "]";
+        return super.toString() + ", ativo=" + ativo + "]";
     }
 }

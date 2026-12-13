@@ -5,17 +5,17 @@ import iscot.enums.Areas;
 public class AreaVentilationOrderEvent extends HighLevelOrderEvent {
     private static final long serialVersionUID = 1L;
 
-    private final boolean active;  
+    private final boolean ativo;
 
-    public AreaVentilationOrderEvent(Areas area, boolean active) {
+    public AreaVentilationOrderEvent(Areas area, boolean ativo) {
         super(area);
-        this.active = active;
+        this.ativo = ativo;
     }
 
-    public boolean isActive() { return active; }
+    public boolean isAtivo() { return ativo; }
 
     @Override
     public String toString() {
-        return super.toString() + ", active=" + active + "]";
+        return super.toString() + ", ativo=" + ativo + "]";
     }
 }

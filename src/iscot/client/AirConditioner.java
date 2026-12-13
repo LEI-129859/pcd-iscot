@@ -1,69 +1,88 @@
 package iscot.client;
 
-import java.io.IOException;
-import iscot.enums.Type;
 import iscot.client.gui.ACIcon;
 import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.order.AreaTemperatureOrderEvent;
 import iscot.events.order.AreaVentilationOrderEvent;
 import iscot.events.order.HighLevelOrderEvent;
+import java.io.IOException;
 
+/**
+ * Ar condicionado: junta as ordens de temperatura (frio/aquecimento) e de ventilação
+ * (humidade) num só modo, e só regista no histórico quando o modo muda.
+ */
 public class AirConditioner extends ActuatorWindow {
-	private final ACIcon icone;
 
-	public AirConditioner(Areas area) {
-		this(area, new ACIcon());
-	}
+    private final ACIcon icone;
 
-	private AirConditioner(Areas area, ACIcon icone) {
-		super("Ar condicionado", area, icone);
-		this.icone = icone;
-	}
+    // o que cada tipo de ordem pediu (só mexe nisto a thread que lê do servidor)
+    private AirConditioningMode pedidoTemperatura = AirConditioningMode.Desligado; // Frio, Aquecimento ou Desligado
+    private boolean pedidoVentilacao = false;
+    private AirConditioningMode modoAtual = AirConditioningMode.Desligado;
 
-	@Override
-	protected void apply(HighLevelOrderEvent event) {
-		if (event instanceof AreaTemperatureOrderEvent) {
-			AreaTemperatureOrderEvent o = (AreaTemperatureOrderEvent) event;
-			icone.setModo(o.getMode());
-			if (o.getMode() == AirConditioningMode.Desligado)
-				history.log("Ar condicionado desligado");
-			else
-				history.log("Ar condicionado em " + o.getMode());
-		} else if (event instanceof AreaVentilationOrderEvent) {
-			AreaVentilationOrderEvent o = (AreaVentilationOrderEvent) event;
-			AirConditioningMode atual = icone.getModo();
-			if (atual == AirConditioningMode.Frio || atual == AirConditioningMode.Aquecimento) {
-				history.log("Ventilação ignorada (já em " + atual + ")");
-			} else if (o.isActive()) {
-				icone.setModo(AirConditioningMode.Ventilação);
-				history.log("Ar condicionado em Ventilação");
-			} else {
-				icone.setModo(AirConditioningMode.Desligado);
-				history.log("Ar condicionado desligado");
-			}
-		}
-	}
+    public AirConditioner(Areas area) {
+        this(area, new ACIcon());
+    }
 
-	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3) {
-			System.err.println("Invalid arguments!");
-			return;
-		}
-		Areas area = Areas.valueOf(args[2]);
+    private AirConditioner(Areas area, ACIcon icone) {
+        super("Ar condicionado", area, icone);
+        this.icone = icone;
+    }
 
-		// liga ao servidor e regista-se como atuador
-		ServerConnection ligacao;
-		try {
-			ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
-		} catch (IOException e) {
-			System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
-			return;
-		}
-		System.out.println("Ligado ao servidor com o id " + ligacao.getDeviceId());
+    @Override
+    protected void aplicar(HighLevelOrderEvent evento) {
+        if (evento instanceof AreaTemperatureOrderEvent) {
+            pedidoTemperatura = ((AreaTemperatureOrderEvent) evento).getModo();
+        } else if (evento instanceof AreaVentilationOrderEvent) {
+            pedidoVentilacao = ((AreaVentilationOrderEvent) evento).isAtivo();
+        } else {
+            return; // ordem que não é para o ar condicionado
+        }
 
-		AirConditioner ac = new AirConditioner(area);
-		ac.mostrar();
-		ac.ouvirServidor(ligacao);
-	}
+        AirConditioningMode novo = calcularModo();
+        if (novo == modoAtual) {
+            return; // nada mudou: não mexe no ícone nem no histórico
+        }
+        modoAtual = novo;
+        icone.setModo(novo);
+        if (novo == AirConditioningMode.Desligado) {
+            historico.registar("Ar condicionado desligado");
+        } else {
+            historico.registar("Ar condicionado em " + novo);
+        }
+    }
+
+    /** Frio/Aquecimento têm prioridade; senão ventila se a humidade o pedir; senão desliga. */
+    private AirConditioningMode calcularModo() {
+        if (pedidoTemperatura == AirConditioningMode.Frio || pedidoTemperatura == AirConditioningMode.Aquecimento) {
+            return pedidoTemperatura;
+        }
+        if (pedidoVentilacao) {
+            return AirConditioningMode.Ventilação;
+        }
+        return AirConditioningMode.Desligado;
+    }
+
+    public static void main(String[] args) {
+        if (args.length != 3) {
+            System.err.println("Argumentos inválidos!");
+            return;
+        }
+        Areas area = Areas.valueOf(args[2]);
+
+        ServerConnection ligacao;
+        try {
+            ligacao = new ServerConnection(args[0], Integer.parseInt(args[1]), Type.ACTUATOR, area);
+        } catch (IOException e) {
+            System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
+            return;
+        }
+        System.out.println("Ligado ao servidor com o id " + ligacao.getIdDispositivo());
+
+        AirConditioner arCondicionado = new AirConditioner(area);
+        arCondicionado.mostrar();
+        arCondicionado.ouvirServidor(ligacao);
+    }
 }

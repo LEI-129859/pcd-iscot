@@ -8,6 +8,7 @@ import iscot.enums.Type;
 import iscot.events.order.*;
 import iscot.events.sensor.*;
 
+/** Decisor de uma área: recebe as leituras dos sensores e envia ordens aos atuadores. */
 public class Decider {
 
     private final Areas area;
@@ -21,9 +22,9 @@ public class Decider {
     public void ouvirServidor() {
         Thread leitor = new Thread(() -> {
             try {
-                while(true) {
-                    Object recebido = ligacao.getIn(). readObject();
-                    if(recebido instanceof SensorEvent) {
+                while (true) {
+                    Object recebido = ligacao.getEntrada().readObject();
+                    if (recebido instanceof SensorEvent) {
                         SensorEvent evento = (SensorEvent) recebido;
                         if (evento.getArea() == area) {
                             processarEvento(evento);
@@ -34,7 +35,7 @@ public class Decider {
             } catch (IOException | ClassNotFoundException e) {
                 System.out.println("Ligação ao servidor terminou");
             } finally {
-                ligacao.close();
+                ligacao.fechar();
             }
         });
         leitor.start();
@@ -45,22 +46,20 @@ public class Decider {
         HighLevelOrderEvent ordem = decidir(evento);
         if (ordem != null) {
             try {
-                ligacao.send(ordem);
-                System.out.println("  -> decidi: " + ordem);   // no t18 isto passa a ser ligacao.send(ordem)
+                ligacao.enviar(ordem);
+                System.out.println("  -> decidi: " + ordem);
             } catch (IOException e) {
                 System.err.println("Não consegui enviar a ordem: " + e.getMessage());
             }
         }
     }
 
+    /** Regras de automação: transforma uma leitura numa ordem de alto nível. */
     private HighLevelOrderEvent decidir(SensorEvent evento) {
-        double valor = evento.getValue();
+        double valor = evento.getValor();
 
         if (evento instanceof LightSensorEvent) {
-            if (valor < 500) {
-                return new AreaLightingOrderEvent(area, true);    // escuro: acende
-            }
-            return new AreaLightingOrderEvent(area, false);   // claro: apaga
+            return new AreaLightingOrderEvent(area, valor < 500);   // escuro: acende; claro: apaga
         }
 
         if (evento instanceof TemperatureSensorEvent) {
@@ -74,14 +73,11 @@ public class Decider {
         }
 
         if (evento instanceof GroundMoistureSensorEvent) {
-            if (valor < 30) {
-                return new AreaIrrigationOrderEvent(area, true);    // solo seco: liga a rega
-            }
-            return new AreaIrrigationOrderEvent(area, false);
+            return new AreaIrrigationOrderEvent(area, valor < 30);  // solo seco: rega até chegar aos 30%
         }
 
         if (evento instanceof HumiditySensorEvent) {
-            return new AreaVentilationOrderEvent(area, valor > 70);       // húmido: liga; senão desliga
+            return new AreaVentilationOrderEvent(area, valor > 70); // ar húmido: liga a ventilação
         }
 
         return null;   // tipo de sensor desconhecido: não há ordem
@@ -89,7 +85,7 @@ public class Decider {
 
     public static void main(String[] args) {
         if (args.length != 3) {
-            System.err.println("Invalid arguments!");
+            System.err.println("Argumentos inválidos!");
             return;
         }
         Areas area = Areas.valueOf(args[2]);
@@ -101,10 +97,9 @@ public class Decider {
             System.err.println("Não consegui ligar ao servidor: " + e.getMessage());
             return;
         }
-        System.out.println("Decisor ligado ao servidor com o id " + ligacao.getDeviceId());
+        System.out.println("Decisor ligado ao servidor com o id " + ligacao.getIdDispositivo());
 
         Decider decisor = new Decider(area, ligacao);
         decisor.ouvirServidor();
     }
-
 }
