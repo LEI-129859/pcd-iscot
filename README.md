@@ -1,6 +1,6 @@
 # IscoT
 
-Projeto de PCD 2026/27 — Daniel Silva (129859) e Afonso Ribeiro.
+Projeto de PCD 2026/27 — Daniel Silva (129859) e Afonso Ribeiro (129839).
 
 ## Compilar
 javac -d bin $(find src -name "*.java")      # Linux/Mac
